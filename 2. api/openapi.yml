@@ -1,0 +1,117 @@
+openapi: 3.1.0
+info:
+  title: Pizza Delivery API
+  description: API для заказа пиццы и отслеживания статуса доставки (2025 Edition).
+  version: 1.0.0
+servers:
+  - url: api.pizza-service.com
+    description: Основной сервер
+
+components:
+  schemas:
+    # Сущность Пиццы в меню
+    Pizza:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Маргарита"
+        description:
+          type: string
+          example: "Классическая пицца с томатами и моцареллой"
+        price:
+          type: number
+          format: float
+          example: 599.00
+        size:
+          type: string
+          enum: [Small, Medium, Large]
+          example: "Medium"
+
+    # Схема создания заказа
+    OrderRequest:
+      type: object
+      required: [pizzaId, address, phone]
+      properties:
+        pizzaId:
+          type: integer
+        address:
+          type: string
+          example: "ул. Пушкина, д. 10, кв. 5"
+        phone:
+          type: string
+          example: "+79001234567"
+        comment:
+          type: string
+
+    # Схема ответа заказа
+    OrderResponse:
+      type: object
+      properties:
+        orderId:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [Created, Cooking, Delivering, Completed]
+        estimatedDelivery:
+          type: string
+          format: date-time
+
+paths:
+  /menu:
+    get:
+      summary: Получить список доступных пицц
+      operationId: getMenu
+      responses:
+        '200':
+          description: Список пицц успешно получен
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pizza'
+
+  /orders:
+    post:
+      summary: Создать новый заказ
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRequest'
+      responses:
+        '201':
+          description: Заказ успешно создан
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '400':
+          description: Неверные данные в запросе
+
+  /orders/{orderId}:
+    get:
+      summary: Проверить статус заказа
+      parameters:
+        - name: orderId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Информация о заказе
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderResponse'
+        '404':
+          description: Заказ не найден

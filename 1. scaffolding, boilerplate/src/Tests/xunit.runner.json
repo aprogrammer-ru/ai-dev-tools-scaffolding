@@ -1,0 +1,9 @@
+{
+  "methodDisplay": "method",
+  "methodDisplayOptions": "all",
+  "parallelizeAssembly": false,
+  "parallelizeTestCollections": true,
+  "maxParallelThreads": 4,
+  "diagnosticMessages": false,
+  "internalDiagnosticMessages": false
+}
